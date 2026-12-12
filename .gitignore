@@ -1,0 +1,26 @@
+﻿node_modules/
+.env
+.env.local
+.env.*.local
+.next/
+dist/
+build/
+coverage/
+*.log
+
+# Dependencies
+**/node_modules/
+
+# Environment secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build files
+**/.next/
+**/dist/
+**/build/
+
+# System files
+.DS_Store
+Thumbs.db
