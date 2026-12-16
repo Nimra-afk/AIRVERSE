@@ -36,6 +36,14 @@ const userSchema = new mongoose.Schema(
     studentId: {
       type: String,
       trim: true,
+      unique: true,
+      sparse: true, // lets many users (admins/organizers) have no studentId
+      required: [
+        function () {
+          return this.role === 'student';
+        },
+        'Student ID is required for students',
+      ],
     },
 
     department: {
@@ -43,9 +51,32 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    isVerified: {
+      type: Boolean,
+      default: false, // becomes true after the email OTP is verified
+    },
+
     isActive: {
       type: Boolean,
       default: true,
+    },
+
+    // --- Email verification (OTP) data. All hidden by default. ---
+    emailVerificationOtp: {
+      type: String, // bcrypt HASH of the OTP, never the plain code
+      select: false,
+    },
+    emailVerificationExpires: {
+      type: Date,
+      select: false,
+    },
+    emailVerificationAttempts: {
+      type: Number, // wrong guesses so far
+      select: false,
+    },
+    emailVerificationLastSentAt: {
+      type: Date, // used for the 60-second resend cooldown
+      select: false,
     },
   },
   { timestamps: true } // adds createdAt and updatedAt automatically
