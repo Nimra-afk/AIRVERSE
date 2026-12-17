@@ -103,7 +103,8 @@ const eventSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: {
-        values: ['draft', 'pending', 'approved', 'rejected', 'cancelled'],
+        // 'pending' was renamed to 'pending_approval'
+        values: ['draft', 'pending_approval', 'approved', 'rejected', 'cancelled'],
         message: '{VALUE} is not a valid status',
       },
       default: 'draft',
@@ -127,6 +128,23 @@ const eventSchema = new mongoose.Schema(
         },
         'Team size is required for team events',
       ],
+    },
+
+    // --- Approval workflow fields (set by the server, never by clients) ---
+    submittedAt: {
+      type: Date, // when the organizer last submitted the proposal
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Rejection reason cannot be longer than 1000 characters'],
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId, // the director who approved or rejected
+      ref: 'User',
+    },
+    reviewedAt: {
+      type: Date,
     },
   },
   { timestamps: true }
