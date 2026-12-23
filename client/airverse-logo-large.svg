@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 48 48" role="img" aria-label="AIRVERSE logo">
+  <circle cx="24" cy="24" r="22" fill="#14204A" />
+  <ellipse cx="24" cy="24" rx="16" ry="7" fill="none" stroke="#DCCAFF" stroke-width="2.5" transform="rotate(-24 24 24)" />
+  <circle cx="35" cy="17" r="4" fill="#FF8A76" />
+  <circle cx="24" cy="24" r="5" fill="#F5C85B" />
+</svg>

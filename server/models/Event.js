@@ -146,6 +146,15 @@ const eventSchema = new mongoose.Schema(
     reviewedAt: {
       type: Date,
     },
+
+    // --- Registration counter (changed only by the registration code) ---
+    // Number of ACTIVE registrations. Goes up when a student registers and
+    // down when they cancel. Never set from a request body.
+    registeredCount: {
+      type: Number,
+      default: 0,
+      min: [0, 'Registered count cannot be negative'],
+    },
   },
   { timestamps: true }
 );

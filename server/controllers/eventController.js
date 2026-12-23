@@ -17,6 +17,14 @@ const REGISTRATION_TYPES = ['individual', 'team'];
 // A MongoDB id is exactly 24 hexadecimal characters
 const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
 
+// Public lists never show review details or internal fields
+const PUBLIC_EVENT_HIDDEN_FIELDS =
+  '-rejectionReason -reviewedBy -reviewedAt -submittedAt -__v';
+
+// Pagination limits for the public event list
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
 // --- Small helper functions ---
 
 // True only for a non-empty piece of text
@@ -39,6 +47,10 @@ const toDate = (value) => {
 // Sends a 400 response with one message
 const fail = (res, message) =>
   res.status(400).json({ success: false, message });
+
+// Escapes characters like . * + ( ) so a search word is treated as plain text,
+// not as a regular expression
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // @desc    Create an event proposal (saved as a draft)
 // @route   POST /api/events
@@ -296,4 +308,334 @@ const submitEvent = async (req, res) => {
   }
 };
 
-module.exports = { createEvent, submitEvent };
+// @desc    List all proposals waiting for director approval
+// @route   GET /api/events/pending
+// @access  Private (admin only)
+const getPendingEvents = async (req, res) => {
+  try {
+    const events = await Event.find({ status: 'pending_approval' })
+      .populate('organizer', 'name email') // only name and email, nothing else
+      .sort({ submittedAt: 1 }); // oldest submission first
+
+    return res.status(200).json({
+      success: true,
+      count: events.length,
+      events,
+    });
+  } catch (error) {
+    console.error('Get pending events error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again later',
+    });
+  }
+};
+
+// @desc    Approve a pending proposal
+// @route   PATCH /api/events/:id/approve
+// @access  Private (admin only)
+const approveEvent = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!OBJECT_ID_PATTERN.test(id)) {
+      return fail(res, 'Invalid event id');
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: 'Event not found',
+      });
+    }
+
+    // Nobody can review their own proposal (e.g. an organizer later made admin)
+    if (String(event.organizer) === String(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        message: 'You cannot review your own event',
+      });
+    }
+
+    if (event.status !== 'pending_approval') {
+      return res.status(409).json({
+        success: false,
+        message: `Only pending events can be approved. This event is "${event.status}"`,
+      });
+    }
+
+    // The status condition is part of the update, so if two admins click at the
+    // same moment, only one update succeeds.
+    const updatedEvent = await Event.findOneAndUpdate(
+      { _id: event._id, status: 'pending_approval' },
+      {
+        $set: {
+          status: 'approved',
+          reviewedBy: req.user.id,
+          reviewedAt: new Date(),
+        },
+        $unset: { rejectionReason: '' },
+      },
+      { new: true }
+    ).populate('organizer', 'name email');
+
+    if (!updatedEvent) {
+      return res.status(409).json({
+        success: false,
+        message: 'This event was already reviewed. Please refresh and try again',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Event approved',
+      event: updatedEvent,
+    });
+  } catch (error) {
+    console.error('Approve event error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again later',
+    });
+  }
+};
+
+// @desc    Reject a pending proposal with a reason
+// @route   PATCH /api/events/:id/reject
+// @access  Private (admin only)
+const rejectEvent = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rejectionReason } = req.body; // the ONLY field read from the body
+
+    if (!OBJECT_ID_PATTERN.test(id)) {
+      return fail(res, 'Invalid event id');
+    }
+
+    if (!isFilledText(rejectionReason)) {
+      return fail(res, 'A rejection reason is required');
+    }
+
+    const cleanReason = rejectionReason.trim();
+
+    if (cleanReason.length > 1000) {
+      return fail(res, 'Rejection reason cannot be longer than 1000 characters');
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: 'Event not found',
+      });
+    }
+
+    if (String(event.organizer) === String(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        message: 'You cannot review your own event',
+      });
+    }
+
+    if (event.status !== 'pending_approval') {
+      return res.status(409).json({
+        success: false,
+        message: `Only pending events can be rejected. This event is "${event.status}"`,
+      });
+    }
+
+    const updatedEvent = await Event.findOneAndUpdate(
+      { _id: event._id, status: 'pending_approval' },
+      {
+        $set: {
+          status: 'rejected',
+          rejectionReason: cleanReason,
+          reviewedBy: req.user.id,
+          reviewedAt: new Date(),
+        },
+      },
+      { new: true }
+    ).populate('organizer', 'name email');
+
+    if (!updatedEvent) {
+      return res.status(409).json({
+        success: false,
+        message: 'This event was already reviewed. Please refresh and try again',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Event rejected',
+      event: updatedEvent,
+    });
+  } catch (error) {
+    console.error('Reject event error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again later',
+    });
+  }
+};
+
+// @desc    List approved events (with optional filters and pagination)
+// @route   GET /api/events
+// @access  Public
+//
+// Optional query parameters:
+//   category=technology   only this category
+//   search=hack           title contains this text (not case-sensitive)
+//   upcoming=true         only events that have not started yet
+//   page=2                page number (default 1)
+//   limit=10              events per page (default 10, maximum 50)
+const getEvents = async (req, res) => {
+  try {
+    const { category, search, upcoming, page, limit } = req.query;
+
+    // 1. The status filter is fixed here. It can never come from the client,
+    //    so draft, pending and rejected events can never appear.
+    const filter = { status: 'approved' };
+
+    // 2. Category filter
+    if (category !== undefined) {
+      if (typeof category !== 'string') {
+        return fail(res, 'Category must be a single value');
+      }
+
+      const cleanCategory = category.trim().toLowerCase();
+      if (!CATEGORIES.includes(cleanCategory)) {
+        return fail(res, `Category must be one of: ${CATEGORIES.join(', ')}`);
+      }
+
+      filter.category = cleanCategory;
+    }
+
+    // 3. Title search. The text is escaped so it is matched literally.
+    if (search !== undefined) {
+      if (typeof search !== 'string') {
+        return fail(res, 'Search must be a single piece of text');
+      }
+
+      const cleanSearch = search.trim();
+      if (cleanSearch.length > 100) {
+        return fail(res, 'Search text cannot be longer than 100 characters');
+      }
+
+      if (cleanSearch) {
+        filter.title = { $regex: escapeRegex(cleanSearch), $options: 'i' };
+      }
+    }
+
+    // 4. Upcoming filter
+    if (upcoming !== undefined) {
+      if (upcoming !== 'true' && upcoming !== 'false') {
+        return fail(res, 'Upcoming must be true or false');
+      }
+
+      if (upcoming === 'true') {
+        filter.startDate = { $gt: new Date() };
+      }
+    }
+
+    // 5. Pagination
+    let pageNumber = 1;
+    if (page !== undefined) {
+      pageNumber = toNumber(page);
+      if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+        return fail(res, 'Page must be a whole number of at least 1');
+      }
+    }
+
+    let pageSize = DEFAULT_PAGE_SIZE;
+    if (limit !== undefined) {
+      pageSize = toNumber(limit);
+      if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+        return fail(res, `Limit must be a whole number from 1 to ${MAX_PAGE_SIZE}`);
+      }
+    }
+
+    // 6. Run the list query and the count together
+    const [events, total] = await Promise.all([
+      Event.find(filter)
+        .select(PUBLIC_EVENT_HIDDEN_FIELDS)
+        .populate('organizer', 'name') // organizer name only, no email
+        .sort({ startDate: 1, _id: 1 }) // soonest first; _id keeps the order stable
+        .skip((pageNumber - 1) * pageSize)
+        .limit(pageSize),
+      Event.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      count: events.length,
+      pagination: {
+        page: pageNumber,
+        limit: pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      },
+      events,
+    });
+  } catch (error) {
+    console.error('Get events error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again later',
+    });
+  }
+};
+
+// @desc    Get one approved event
+// @route   GET /api/events/:id
+// @access  Public
+const getEventById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // The same 404 message for every case, so nobody can tell whether a hidden
+    // event exists: bad id, missing event, or an event that isn't approved.
+    const notFound = () =>
+      res.status(404).json({
+        success: false,
+        message: 'Event not found',
+      });
+
+    if (!OBJECT_ID_PATTERN.test(id)) {
+      return notFound();
+    }
+
+    // The status is part of the query itself, so a non-approved event is
+    // never even loaded.
+    const event = await Event.findOne({ _id: id, status: 'approved' })
+      .select(PUBLIC_EVENT_HIDDEN_FIELDS)
+      .populate('organizer', 'name');
+
+    if (!event) {
+      return notFound();
+    }
+
+    return res.status(200).json({
+      success: true,
+      event,
+    });
+  } catch (error) {
+    console.error('Get event error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error. Please try again later',
+    });
+  }
+};
+
+module.exports = {
+  createEvent,
+  submitEvent,
+  getPendingEvents,
+  approveEvent,
+  rejectEvent,
+  getEvents,
+  getEventById,
+};

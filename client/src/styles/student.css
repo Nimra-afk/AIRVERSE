@@ -1,0 +1,262 @@
+/* Student pages only. Every class starts with "st-" so nothing collides with the homepage styles. */
+
+.st-wrap {
+  width: min(100% - 2rem, var(--wrap));
+  margin: 0 auto;
+}
+
+.st-page {
+  padding: 2.5rem 0 5rem;
+  display: grid;
+  gap: 2.5rem;
+}
+
+.st-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--indigo);
+}
+
+.st-page-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.st-page-sub {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+/* Welcome */
+.st-welcome {
+  padding: 2.5rem;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.st-welcome::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: var(--lavender);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.st-quick {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Toolbar and filters */
+.st-toolbar {
+  display: grid;
+  gap: 1rem;
+}
+.st-search {
+  width: 100%;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+}
+.st-search:focus {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.st-filter {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.st-filter:hover {
+  transform: translateY(-1px);
+}
+.st-filter.is-active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+/* Blocks */
+.st-block {
+  display: grid;
+  gap: 1.25rem;
+}
+.st-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+/* Event cards */
+.st-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.st-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.4rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--accent);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.st-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -22px rgba(20, 32, 74, 0.35);
+}
+.st-card.is-featured {
+  background: linear-gradient(160deg, var(--paper), var(--ivory));
+}
+.st-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.st-chip {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: capitalize;
+  color: var(--navy);
+}
+.st-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.st-price.is-paid {
+  color: var(--coral);
+}
+.st-card-date {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  color: var(--navy);
+}
+.st-card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--navy);
+}
+.st-card-meta {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Empty, loading and error states */
+.st-empty {
+  position: relative;
+  padding: 3rem 2rem;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+.st-empty-orb {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--sun), var(--coral) 70%);
+  animation: st-float 4s ease-in-out infinite;
+}
+.st-empty-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--navy);
+}
+.st-empty-text {
+  max-width: 40ch;
+  color: var(--muted);
+}
+.st-status {
+  color: var(--muted);
+}
+.st-error {
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--coral) 16%, var(--paper));
+  color: var(--navy);
+}
+
+@keyframes st-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-empty-orb,
+  .st-card,
+  .st-filter {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .st-page {
+    padding-top: 1.5rem;
+  }
+  .st-welcome {
+    padding: 1.6rem;
+  }
+  .st-grid {
+    grid-template-columns: 1fr;
+  }
+  .st-quick .btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}

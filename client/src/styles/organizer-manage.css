@@ -1,0 +1,178 @@
+/* Organizer list, counts, and banners. Prefixed "om-" so it doesn't clash with other styles. */
+
+/* Counts on the dashboard */
+.om-counts {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.om-count {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--indigo);
+}
+.om-count.is-draft { border-top-color: var(--lavender); }
+.om-count.is-pending_approval { border-top-color: var(--sun); }
+.om-count.is-approved { border-top-color: var(--cobalt); }
+.om-count.is-rejected { border-top-color: var(--coral); }
+.om-count-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--navy);
+}
+.om-count-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Banners */
+.om-banner {
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  color: var(--navy);
+  line-height: 1.5;
+}
+.om-banner.is-success {
+  background: color-mix(in srgb, var(--cobalt) 16%, var(--paper));
+}
+.om-banner.is-error {
+  background: color-mix(in srgb, var(--coral) 18%, var(--paper));
+}
+.om-banner.is-warning {
+  background: color-mix(in srgb, var(--sun) 30%, var(--paper));
+}
+
+/* Event list */
+.om-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.om-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--indigo);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.om-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 32px -24px rgba(20, 32, 74, 0.35);
+}
+.om-row.is-draft { border-left-color: var(--lavender); }
+.om-row.is-pending_approval { border-left-color: var(--sun); }
+.om-row.is-approved { border-left-color: var(--cobalt); }
+.om-row.is-rejected { border-left-color: var(--coral); }
+
+.om-main {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.om-status {
+  justify-self: start;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  color: var(--muted);
+}
+.om-status.is-draft {
+  background: color-mix(in srgb, var(--lavender) 60%, transparent);
+  color: var(--indigo);
+}
+.om-status.is-pending_approval {
+  background: color-mix(in srgb, var(--sun) 35%, transparent);
+  color: var(--navy);
+}
+.om-status.is-approved {
+  background: color-mix(in srgb, var(--cobalt) 16%, transparent);
+  color: var(--cobalt);
+}
+.om-status.is-rejected {
+  background: color-mix(in srgb, var(--coral) 22%, transparent);
+  color: var(--navy);
+}
+
+.om-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--navy);
+}
+.om-meta {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.om-reason {
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--coral) 12%, var(--paper));
+  color: var(--navy);
+  font-size: 0.92rem;
+}
+
+.om-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.om-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.om-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 20ch;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .om-row {
+    transition: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .om-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .om-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .om-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+  .om-note {
+    text-align: left;
+    max-width: none;
+  }
+}

@@ -1,0 +1,246 @@
+/* Organizer pages only. Prefixed "org-" so it doesn't clash with student styles ("st-", "sd-", "mr-"). */
+
+.st-back {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 0.5rem;
+}
+
+/* Dashboard quick actions */
+.org-actions {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.org-action {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.75rem;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.org-action.is-primary {
+  border-top: 5px solid var(--cobalt);
+}
+.org-action.is-primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -22px rgba(20, 32, 74, 0.35);
+}
+.org-action.is-disabled {
+  border-top: 5px solid var(--line);
+  opacity: 0.7;
+}
+
+.org-action-kicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--indigo);
+}
+.org-action-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--navy);
+}
+.org-action-text {
+  color: var(--muted);
+}
+
+/* Approval steps */
+.org-block {
+  display: grid;
+  gap: 1.25rem;
+}
+.org-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  counter-reset: none;
+}
+.org-step {
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.4rem;
+}
+.org-step-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--navy);
+}
+.org-step-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+.org-step-text {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Create form */
+.org-form {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.org-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.org-grid > .org-field:first-child,
+.org-grid > .org-field:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.org-field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.org-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.org-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--navy);
+}
+
+.org-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  font: inherit;
+  color: var(--ink);
+}
+.org-input:focus {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+  background: var(--paper);
+}
+.org-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.org-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.3rem;
+}
+.org-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.org-radio input {
+  accent-color: var(--indigo);
+}
+
+.org-error {
+  font-size: 0.85rem;
+  color: var(--coral);
+  font-weight: 600;
+}
+
+.org-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.org-actions-row button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Success panel after create */
+.org-success {
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--cobalt);
+}
+.org-status-pill {
+  justify-self: start;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--cobalt) 16%, transparent);
+  color: var(--cobalt);
+}
+.org-success-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.8rem;
+  color: var(--navy);
+}
+.org-success-text {
+  color: var(--muted);
+  max-width: 56ch;
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+  .org-grid {
+    grid-template-columns: 1fr;
+  }
+  .org-grid > .org-field:first-child,
+  .org-grid > .org-field:nth-child(3) {
+    grid-column: auto;
+  }
+  .org-form {
+    padding: 1.4rem;
+  }
+  .org-actions-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
